@@ -25,34 +25,46 @@
 
 
 ```js
-// 获取选中的数据
-var nodes = regionTree.getCheckedNodes(true);
-console.log(nodes);
+getSelectedNodes: function () {
+    // 获取选中的节点
+    var nodes = regionTree.getCheckedNodes(true);
 
-// 获取级别最大深度 和 最小深度
-let maxLevel = 0;
-let minLevel = nodes[0].level;
-for (let i = 0; i < nodes.length; i++) {
-    maxLevel = maxLevel < nodes[i].level ? nodes[i].level : maxLevel;
-    minLevel = minLevel > nodes[i].level ? nodes[i].level : minLevel;
-}
-// 处理层级数据
-// 当父类选中时，忽略其所有子类数据。保存正常数据
-for (let level = maxLevel; level > minLevel; level--){
-    for (let i = 0; i < nodes.length; ) {
-        let currentNode = nodes[i];
-        if (currentNode.level === level) {
-            let currentPid = currentNode.pid;
-            if (nodes.some(node => node.id === currentPid)){
-                nodes.splice(i, 1); // 删除当前数据，不向前进一，还取原有位置的数据
-            } else {
-                i++
-            }
-        } else {
-            i++
+    if (nodes.length) {
+        // 获取级别最大深度 和 最小深度
+        var maxLevel = 0;
+        var minLevel = nodes[0].level;
+        for (var i = 0; i < nodes.length; i++) {
+            maxLevel = maxLevel < nodes[i].level ? nodes[i].level : maxLevel;
+            minLevel = minLevel > nodes[i].level ? nodes[i].level : minLevel;
         }
+        // 处理层级数据
+        // 当父类选中时，忽略其所有子类数据。保存正常数据
+        for (var level = maxLevel; level > minLevel; level--) {
+            for (var i = 0; i < nodes.length;) {
+                var currentNode = nodes[i];
+                if (currentNode.level === level) {
+                    var currentPid = currentNode.pid;
+                    if (nodes.some(node => node.id === currentPid)) {
+                        nodes.splice(i, 1); // 删除当前数据，不向前进一，还取原有位置的数据
+                    } else {
+                        i++
+                    }
+                } else {
+                    i++
+                }
+            }
+        }
+        var selectedRegions = [];
+        var selectedRegionNames = [];
+        nodes.forEach(item => {
+            selectedRegions.push(item.id);
+            selectedRegionNames.push(item.name)
+        })
+        return [selectedRegions, selectedRegionNames];
+    } else {
+        return [[],[]]
     }
-}
+},
 ```
 
 
